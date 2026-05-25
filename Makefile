@@ -1,7 +1,7 @@
 ## Makefile — proyecto Bike Sharing EYP2307
 
 R       ?= Rscript
-LATEX   ?= pdflatex
+LATEX   ?= xelatex
 DATA    := data/day.csv
 CLEAN   := data/bike_clean.rds
 MODELS  := data/models.rds
@@ -12,7 +12,7 @@ help:
 	@echo "Targets disponibles:"
 	@echo "  data       Descarga day.csv desde UCI"
 	@echo "  all        Corre toda la pipeline de análisis"
-	@echo "  avance     Compila informe/avance.pdf"
+	@echo "  avance     Compila informe/main.pdf (avance)"
 	@echo "  informe    Compila informe/informe_final.pdf"
 	@echo "  session    Regenera sessionInfo.txt"
 	@echo "  clean-data Borra data/*.rds y figuras"
@@ -21,7 +21,7 @@ $(DATA):
 	@mkdir -p data
 	curl -L -o /tmp/bike.zip \
 	  https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip
-	unzip -o -j /tmp/bike.zip day.csv -d data/
+	unzip -o -j /tmp/bike.zip day.csv hour.csv -d data/
 	rm /tmp/bike.zip
 
 data: $(DATA)
@@ -34,22 +34,25 @@ $(MODELS): $(CLEAN) R/03_models.R
 
 eda: $(CLEAN)
 	$(R) R/02_eda.R
+	@cp figs/fig_eda_panel.pdf informe/img/ 2>/dev/null || true
 
 diagnostics: $(MODELS)
 	$(R) R/04_diagnostics.R
 
 all: $(CLEAN) eda $(MODELS) diagnostics
 
-avance: informe/avance.tex
-	cd informe && $(LATEX) -interaction=nonstopmode avance.tex \
-	 && $(LATEX) -interaction=nonstopmode avance.tex
+avance: informe/main.tex
+	cd informe && $(LATEX) -interaction=nonstopmode main.tex \
+	 && $(LATEX) -interaction=nonstopmode main.tex
 
-informe: informe/informe_final.tex
-	cd informe && $(LATEX) -interaction=nonstopmode informe_final.tex \
-	 && $(LATEX) -interaction=nonstopmode informe_final.tex
+informe: informe/main.tex
+	cd informe && $(LATEX) -interaction=nonstopmode main.tex \
+	 && $(LATEX) -interaction=nonstopmode main.tex
 
 session:
 	$(R) -e 'writeLines(capture.output(sessionInfo()), "sessionInfo.txt")'
 
 clean-data:
-	rm -f data/*.rds figs/* informe/*.aux informe/*.log informe/*.out
+	rm -f data/*.rds figs/*.pdf figs/*.png figs/*.csv \
+	      informe/*.aux informe/*.log informe/*.out informe/*.toc \
+	      informe/*.lof informe/*.lot

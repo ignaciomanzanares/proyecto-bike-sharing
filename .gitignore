@@ -1,0 +1,27 @@
+# Datos crudos no versionados
+data/*.csv
+data/*.rds
+
+# Salidas LaTeX intermedias
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Figuras generadas (opcional: si quieres versionar las definitivas, comenta esta línea)
+figs/*.pdf
+figs/*.png
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# macOS / IDEs
+.DS_Store
+.vscode/
+.idea/

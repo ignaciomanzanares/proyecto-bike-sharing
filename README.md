@@ -16,7 +16,7 @@ Bikeshare en Washington D.C. durante 2011–2012?
 ```
 .
 ├── README.md             # este archivo
-├── Makefile              # `make data`, `make all`, `make avance`, `make informe`
+├── Makefile              # `make data`, `make all`, `make avance`
 ├── .gitignore
 ├── R/
 │   ├── 00_setup.R        # paquetes y sessionInfo
@@ -25,14 +25,27 @@ Bikeshare en Washington D.C. durante 2011–2012?
 │   ├── 03_models.R       # modelos M0–M3, ANOVA anidado, R^2, IC
 │   └── 04_diagnostics.R  # VIF, BP, Durbin–Watson, Cook, DFBETAS
 ├── data/
-│   └── README_data.md    # instrucciones de descarga (los .csv NO se versionan)
-├── informe/
-│   ├── avance.tex        # entrega 27-mayo-2026
-│   ├── avance.pdf
-│   └── informe_final.tex # entrega 15-junio-2026 (en construcción)
-├── figs/                 # figuras generadas (PNG/PDF)
-└── sessionInfo.txt       # versión de R y paquetes (se genera con make session)
+│   ├── README_data.md    # instrucciones de descarga (CSV no versionados)
+│   └── Readme_UCI.txt    # codebook oficial UCI (cita CC BY 4.0)
+├── informe/              # plantilla UC adaptada (XeLaTeX)
+│   ├── main.tex          # documento principal
+│   ├── main.pdf          # avance compilado (entregable 27-mayo)
+│   ├── style.cls         # plantilla de @diegocostares
+│   ├── content/
+│   │   ├── portada.tex
+│   │   ├── avance_contenido.tex
+│   │   └── bibliografia.tex
+│   └── img/
+│       ├── fig_eda_panel.pdf
+│       ├── logo-uc-3.pdf
+│       └── logo-uc-4.pdf
+├── figs/                 # figuras y tablas generadas por R
+└── sessionInfo.txt
 ```
+
+Plantilla LaTeX basada en
+[open-source-uc/latex-templates](https://github.com/open-source-uc/latex-templates)
+de Diego Costa. Requiere compilación con **XeLaTeX** (no `pdflatex`).
 
 ## Reproducción (orden completo)
 
