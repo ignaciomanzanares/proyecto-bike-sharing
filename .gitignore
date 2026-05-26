@@ -25,3 +25,6 @@ figs/*.png
 .DS_Store
 .vscode/
 .idea/
+
+# Enunciado del proyecto (no se versiona)
+proyecto_regresion_2026.pdf
