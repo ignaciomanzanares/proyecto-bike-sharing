@@ -25,7 +25,6 @@ Bikeshare en Washington D.C. durante 2011–2012?
 │   ├── 03_models.R       # modelos M0–M3, ANOVA anidado, R^2, IC
 │   └── 04_diagnostics.R  # VIF, BP, Durbin–Watson, Cook, DFBETAS
 ├── data/
-│   ├── README_data.md    # instrucciones de descarga (CSV no versionados)
 │   └── Readme_UCI.txt    # codebook oficial UCI (cita CC BY 4.0)
 ├── informe/              # plantilla UC adaptada (XeLaTeX)
 │   ├── main.tex          # documento principal
