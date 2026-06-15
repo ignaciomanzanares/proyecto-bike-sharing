@@ -10,12 +10,11 @@ MODELS  := data/models.rds
 
 help:
 	@echo "Targets disponibles:"
-	@echo "  data       Descarga day.csv desde UCI"
-	@echo "  all        Corre toda la pipeline de análisis"
-	@echo "  avance     Compila informe/main.pdf (avance)"
-	@echo "  informe    Compila informe/informe_final.pdf"
+	@echo "  data       Descarga day.csv y hour.csv desde UCI"
+	@echo "  all        Corre toda la pipeline (limpieza, EDA, modelos, diagnostico, sensibilidad, prediccion)"
+	@echo "  informe    Compila informe/main.pdf (informe final, XeLaTeX)"
 	@echo "  session    Regenera sessionInfo.txt"
-	@echo "  clean-data Borra data/*.rds y figuras"
+	@echo "  clean-data Borra data/*.rds, figuras y auxiliares LaTeX"
 
 $(DATA):
 	@mkdir -p data
@@ -34,12 +33,19 @@ $(MODELS): $(CLEAN) R/03_models.R
 
 eda: $(CLEAN)
 	$(R) R/02_eda.R
-	@cp figs/fig_eda_panel.pdf informe/img/ 2>/dev/null || true
+	@cp figs/fig_eda_panel.pdf figs/fig_hist_cnt.pdf informe/img/ 2>/dev/null || true
 
 diagnostics: $(MODELS)
 	$(R) R/04_diagnostics.R
+	@cp figs/fig_diagnostico_M2.pdf figs/fig_acf_residuos.pdf informe/img/ 2>/dev/null || true
 
-all: $(CLEAN) eda $(MODELS) diagnostics
+sensitivity: $(MODELS)
+	$(R) R/05_sensitivity.R
+
+prediction: $(MODELS)
+	$(R) R/06_prediction.R
+
+all: $(CLEAN) eda $(MODELS) diagnostics sensitivity prediction
 
 avance: informe/main.tex
 	cd informe && $(LATEX) -interaction=nonstopmode main.tex \
@@ -47,6 +53,7 @@ avance: informe/main.tex
 
 informe: informe/main.tex
 	cd informe && $(LATEX) -interaction=nonstopmode main.tex \
+	 && $(LATEX) -interaction=nonstopmode main.tex \
 	 && $(LATEX) -interaction=nonstopmode main.tex
 
 session:

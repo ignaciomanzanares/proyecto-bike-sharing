@@ -27,12 +27,19 @@
 %%%%%%%%%%%%%%%%% PORTADA %%%%%%%%%%%%%%%%%
 \input{content/portada}
 
-%%%%%%%%%%%%%%%%% ESPACIADO %%%%%%%%%%%%%%%%%
-% Nota: omitimos índices porque el avance tiene límite de 6 páginas de cuerpo.
-\setstretch{1.15}
+%%%%%%%%%%%%%%%%% INDICE %%%%%%%%%%%%%%%%%
+\setstretch{1}
+\tableofcontents
+\newpage
 
 %%%%%%%%%%%%%%%%% CONTENIDO %%%%%%%%%%%%%%%%%
-\input{content/avance_contenido}
+\setstretch{1.15}
+\input{content/01_intro_datos}
+\input{content/02_eda}
+\input{content/03_modelos}
+\input{content/04_diagnostico}
+\input{content/05_sensibilidad_pred}
+\input{content/06_conclusion}
 
 %%%%%%%%%%%%%%%%% BIBLIOGRAFIA %%%%%%%%%%%%%%%%%
 \newpage

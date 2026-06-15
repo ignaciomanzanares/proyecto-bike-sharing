@@ -18,27 +18,33 @@ Bikeshare en Washington D.C. durante 2011–2012?
 ├── README.md             # este archivo
 ├── Makefile              # `make data`, `make all`, `make avance`
 ├── .gitignore
+├── analisis_bike_sharing.R   # pipeline completa en un único script (alternativa a R/00–06)
 ├── R/
-│   ├── 00_setup.R        # paquetes y sessionInfo
+│   ├── 00_setup.R        # paquetes y funciones auxiliares (skewness, kurtosis)
 │   ├── 01_clean.R        # carga, codificación, validaciones
-│   ├── 02_eda.R          # tablas y figuras del análisis exploratorio
-│   ├── 03_models.R       # modelos M0–M3, ANOVA anidado, R^2, IC
-│   └── 04_diagnostics.R  # VIF, BP, Durbin–Watson, Cook, DFBETAS
+│   ├── 02_eda.R          # tablas, histogramas, panel exploratorio
+│   ├── 03_models.R       # modelos M0–M3, ANOVA anidado, R^2, IC, efectos marginales
+│   ├── 04_diagnostics.R  # normalidad, heterocedasticidad, autocorrelación, influencia, HAC
+│   ├── 05_sensitivity.R  # Box-Cox, exclusión de influyentes, temp vs atemp, cuadrático
+│   └── 06_prediction.R   # validación cruzada 10-fold, intervalos de predicción
 ├── data/
+│   ├── README_data.md    # instrucciones de descarga (CSV no versionados)
 │   └── Readme_UCI.txt    # codebook oficial UCI (cita CC BY 4.0)
 ├── informe/              # plantilla UC adaptada (XeLaTeX)
-│   ├── main.tex          # documento principal
-│   ├── main.pdf          # avance compilado (entregable 27-mayo)
-│   ├── style.cls         # plantilla de @diegocostares
+│   ├── main.tex          # documento principal (informe final)
+│   ├── main.pdf          # informe final compilado (entregable 15-junio)
+│   ├── style.cls         # plantilla de @diegocostares (minted desactivado, ulem normalem)
 │   ├── content/
 │   │   ├── portada.tex
-│   │   ├── avance_contenido.tex
+│   │   ├── 01_intro_datos.tex
+│   │   ├── 02_eda.tex
+│   │   ├── 03_modelos.tex
+│   │   ├── 04_diagnostico.tex
+│   │   ├── 05_sensibilidad_pred.tex
+│   │   ├── 06_conclusion.tex
 │   │   └── bibliografia.tex
-│   └── img/
-│       ├── fig_eda_panel.pdf
-│       ├── logo-uc-3.pdf
-│       └── logo-uc-4.pdf
-├── figs/                 # figuras y tablas generadas por R
+│   └── img/              # figuras (PDF) y logos UC
+├── figs/                 # figuras y salidas .txt/.csv generadas por R
 └── sessionInfo.txt
 ```
 
@@ -62,6 +68,19 @@ make all
 make avance
 ```
 
+### Alternativa: pipeline en un solo comando
+
+`analisis_bike_sharing.R` reproduce toda la pipeline (limpieza, EDA, modelos,
+diagnóstico, sensibilidad y validación) en un único script autosuficiente, equivalente
+a `R/00`–`R/06`. Tras descargar el dataset (`make data` o `data/day.csv` manual):
+
+```bash
+Rscript analisis_bike_sharing.R   # escribe figuras y tablas en figs/
+```
+
+Los scripts modulares `R/00`–`R/06` y el `Makefile` siguen siendo el flujo de referencia;
+el script único es solo una alternativa de un comando.
+
 ### Descarga manual del dataset
 
 Si `make data` no funciona en tu red, descarga manualmente desde
@@ -77,7 +96,19 @@ El dataset se distribuye bajo CC BY 4.0. Cualquier uso debe citar:
 
 ## Herramientas externas declaradas
 
-Por requerimiento del enunciado, se declara que el grupo utilizó asistencia de un
-modelo de lenguaje (Claude, Anthropic) en la fase inicial de estructuración del avance
-y revisión de prosa. Todas las decisiones de modelamiento, código ejecutado, análisis
-de resultados y redacción final son responsabilidad del grupo.
+Conforme a las normas del curso, se declara de manera completa el uso de un modelo de
+lenguaje (Claude, Anthropic) como herramienta de apoyo en este proyecto. La asistencia
+abarcó:
+
+- **Código en R:** generación y depuración de los scripts de limpieza, análisis
+  exploratorio, ajuste de los modelos, pruebas de diagnóstico, análisis de sensibilidad
+  y validación.
+- **Documento LaTeX:** estructuración del informe sobre la plantilla institucional,
+  redacción y formato de tablas y figuras.
+- **Organización de la narrativa estadística** del avance y del informe final.
+
+Todas las decisiones de modelamiento, la interpretación de los resultados, la
+verificación de los supuestos sobre los datos reales y la redacción final fueron
+revisadas, comprendidas y validadas por el grupo, que asume la responsabilidad por el
+contenido. Este repositorio documenta el código efectivamente ejecutado y permite
+reproducir íntegramente las tablas y figuras reportadas.

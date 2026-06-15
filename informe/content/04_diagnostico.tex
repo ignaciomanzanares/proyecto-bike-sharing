@@ -1,0 +1,140 @@
+\section{Diagnóstico del modelo y remedios}
+\label{sec:diag}
+
+Evaluamos los supuestos de M2 con \textbf{pruebas formales} además del diagnóstico gráfico
+(Figura~\ref{img:diag}). La Tabla~\ref{tab:diag} resume los contrastes; a continuación
+interpretamos cada uno y proponemos remedios.
+
+\begin{table}[H]
+\centering
+\caption{Pruebas formales de diagnóstico sobre el modelo M2. En todos los casos $H_0$ es el cumplimiento del supuesto correspondiente.}
+\label{tab:diag}
+\small
+\begin{tabular}{llrl}
+\toprule
+Supuesto & Prueba & Estadístico & $p$-valor \\
+\midrule
+\multirow{3}{*}{Normalidad de residuos}
+ & Shapiro--Wilk        & $W=0{,}965$    & $<10^{-11}$ \\
+ & Jarque--Bera         & $\chi^2=217{,}1$ & $<10^{-15}$ \\
+ & Anderson--Darling    & $A=5{,}45$     & $<10^{-12}$ \\
+\midrule
+\multirow{2}{*}{Homocedasticidad}
+ & Breusch--Pagan       & $LM=73{,}6$    & $4{,}4\times10^{-10}$ \\
+ & White (sobre $\hat y$)& $LM=1{,}18$   & $0{,}55$ \\
+\midrule
+\multirow{2}{*}{No autocorrelación}
+ & Durbin--Watson       & $D=1{,}30$ ($\hat\rho=0{,}35$) & $<10^{-3}$ \\
+ & Breusch--Godfrey (7) & $LM=111{,}2$   & $<10^{-15}$ \\
+\midrule
+Especificación / linealidad & RESET (Ramsey) & $F=43{,}0$ & $<10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Colinealidad.} Tras excluir \texttt{temp}, los factores de inflación de varianza
+generalizados (GVIF) de los predictores no asociados a la interacción son moderados; los
+términos de \texttt{atemp} y su interacción con \texttt{season} presentan GVIF altos, lo cual
+es esperable y \emph{no problemático} en un modelo con interacción (los términos comparten la
+variable \texttt{atemp} por construcción). El número de condición de la matriz de diseño es
+manejable. La decisión de retener una sola variable térmica elimina la colinealidad severa
+detectada en el EDA ($r_{\texttt{temp},\texttt{atemp}}=0{,}99$).
+
+\textbf{Normalidad de los residuos.} Las tres pruebas rechazan la normalidad de forma
+contundente. Los residuos tienen sesgo $-0{,}63$ y curtosis $5{,}35$ (colas pesadas), visibles
+en el gráfico Q--Q de la Figura~\ref{img:diag}. \emph{Remedio y matiz:} con $n=731$, la
+inferencia sobre los coeficientes es robusta a la no normalidad por el teorema central del
+límite; el problema afecta sobre todo a los intervalos de predicción individuales. Probamos
+$\log(\texttt{cnt})$ como remedio, pero \textbf{empeora} drásticamente la normalidad (Shapiro
+$W=0{,}68$), por lo que se descarta.
+
+\textbf{Heterocedasticidad.} La prueba de Breusch--Pagan rechaza la homocedasticidad
+($p<10^{-9}$). Sin embargo, la versión de White evaluada sobre los valores ajustados no la
+rechaza ($p=0{,}55$): la varianza no crece de forma monótona con el nivel del pronóstico, sino
+que depende de predictores específicos (clima, estación). \emph{Remedio:} reportamos también
+errores estándar robustos (ver más abajo), que no requieren homocedasticidad.
+
+\textbf{Autocorrelación.} Es el problema más marcado. Durbin--Watson da $D=1{,}30$
+($\hat\rho=0{,}35$) y Breusch--Godfrey hasta orden 7 (una semana) rechaza con
+$LM=111{,}2$. La Figura~\ref{img:acf} muestra autocorrelaciones positivas significativas en
+los primeros rezagos. El origen es sustantivo: días consecutivos comparten condiciones
+meteorológicas latentes y tendencias intra-estacionales que el factor \texttt{season} no
+captura por completo. \emph{Remedio:} como el objetivo es interpretativo, los estimadores MCO
+siguen siendo insesgados; lo que se corrige es la \textbf{inferencia}, usando errores estándar
+robustos a heterocedasticidad y autocorrelación (HAC) de Newey--West.
+
+\textbf{Especificación.} El test RESET es significativo, lo que sugiere no-linealidad
+residual. Esto se discute en la Sección~\ref{sec:sens}, donde comparamos la interacción con
+una alternativa cuadrática.
+
+\textbf{Observaciones influyentes.} Usando el umbral $D_i>4/n=0{,}0055$ para la distancia de
+Cook, 51 días resultan marcados, encabezados por el 29 de octubre de 2012 (huracán Sandy,
+\texttt{cnt}$=22$, DFFITS$=-1{,}20$), el 17 de agosto de 2012 y el 22 de noviembre de 2012
+(Día de Acción de Gracias). La Tabla~\ref{tab:inf} lista los diez casos más influyentes. Su
+efecto sobre las conclusiones se evalúa en el análisis de sensibilidad.
+
+\begin{table}[H]
+\centering
+\caption{Diez observaciones más influyentes de M2 según la distancia de Cook. Umbrales: $D_i>0{,}0055$; $|\text{DFFITS}|>0{,}286$.}
+\label{tab:inf}
+\small
+\begin{tabular}{lrlrrr}
+\toprule
+Fecha & \texttt{cnt} & \texttt{weathersit} & Cook & Leverage & DFFITS \\
+\midrule
+2012-10-29 & 22   & lluvia/nieve & 0{,}093 & 0{,}059 & $-1{,}20$ \\
+2012-08-17 & 7\,148 & despejado  & 0{,}077 & 0{,}191 & $-1{,}07$ \\
+2012-11-22 & 2\,425 & despejado  & 0{,}070 & 0{,}060 & $-1{,}04$ \\
+2012-03-17 & 7\,836 & niebla     & 0{,}051 & 0{,}040 & $0{,}88$ \\
+2011-07-04 & 6\,043 & niebla     & 0{,}041 & 0{,}064 & $0{,}79$ \\
+2011-01-26 & 506  & lluvia/nieve & 0{,}037 & 0{,}060 & $0{,}75$ \\
+2011-03-31 & 1\,685 & lluvia/nieve & 0{,}036 & 0{,}086 & $0{,}74$ \\
+2012-10-30 & 1\,096 & niebla     & 0{,}027 & 0{,}021 & $-0{,}65$ \\
+2011-11-24 & 1\,495 & despejado  & 0{,}024 & 0{,}056 & $-0{,}60$ \\
+2012-04-22 & 1\,027 & lluvia/nieve & 0{,}023 & 0{,}068 & $-0{,}59$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_diagnostico_M2.pdf}
+\caption{Diagnóstico gráfico de M2: residuos vs ajustados (no linealidad leve), Q--Q (colas pesadas), escala-localización (dispersión no constante) y residuos vs leverage. Reproducible con \texttt{R/04\_diagnostics.R}.}
+\label{img:diag}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_acf_residuos.pdf}
+\caption{Función de autocorrelación de los residuos de M2. Las barras positivas en los primeros rezagos confirman autocorrelación serial, congruente con Durbin--Watson y Breusch--Godfrey.}
+\label{img:acf}
+\end{figure}
+
+\subsection{Inferencia robusta (HAC, Newey--West)}
+
+Ante la autocorrelación y heterocedasticidad detectadas, recomputamos los errores estándar de
+M2 con el estimador HAC de Newey--West. La Tabla~\ref{tab:hac} compara los errores clásicos y
+robustos para los coeficientes principales. Como era de esperar, los errores HAC son mayores
+(hasta el doble), pero \textbf{las conclusiones de significancia se mantienen} para todos los
+efectos relevantes: tendencia anual, sensación térmica, humedad, viento, clima adverso y la
+interacción verano$\times$temperatura siguen siendo significativos al $1\%$. Esto confirma que
+los hallazgos interpretativos son robustos a la estructura de dependencia de los datos.
+
+\begin{table}[H]
+\centering
+\caption{Errores estándar clásicos (MCO) versus robustos HAC (Newey--West) para coeficientes seleccionados de M2.}
+\label{tab:hac}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Término & Estimación & E.E. MCO & E.E. HAC & $p$ MCO & $p$ HAC \\
+\midrule
+\texttt{yr}=2012        & 1\,991{,}3 & 54{,}8  & 88{,}3   & $<10^{-15}$ & $<10^{-15}$ \\
+\texttt{atemp}          & 7\,310{,}4 & 558{,}4 & 1\,100{,}6 & $<10^{-15}$ & $6{,}1\times10^{-11}$ \\
+\texttt{hum}            & $-1\,925{,}5$ & 264{,}3 & 319{,}9 & $<10^{-12}$ & $<10^{-8}$ \\
+\texttt{windspeed}      & $-2\,622{,}5$ & 379{,}6 & 453{,}3 & $<10^{-10}$ & $<10^{-7}$ \\
+\texttt{weathersit}=lluvia/nieve & $-2\,001{,}5$ & 184{,}1 & 274{,}3 & $<10^{-15}$ & $<10^{-12}$ \\
+verano\,$\times$\,\texttt{atemp} & $-11\,640{,}9$ & 935{,}0 & 1\,868{,}8 & $<10^{-15}$ & $8{,}0\times10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

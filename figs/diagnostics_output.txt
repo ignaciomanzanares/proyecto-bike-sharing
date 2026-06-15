@@ -1,0 +1,68 @@
+===== VIF / GVIF (modelo M2) =====
+                  GVIF Df GVIF^(1/(2*Df))
+yr               1.039  1           1.019
+season       22206.412  3           5.302
+workingday       1.080  1           1.039
+holiday          1.075  1           1.037
+atemp           11.451  1           3.384
+hum              1.959  1           1.400
+windspeed        1.197  1           1.094
+weathersit       1.820  2           1.162
+season:atemp 44611.867  3           5.955
+
+Numero de condicion (kappa) de la matriz de diseno: 24.3 
+
+===== Normalidad de residuos =====
+M2  Shapiro-Wilk : W=0.9646, p=2.72e-12
+M2  Jarque-Bera  : X2=217.12, p=0
+M2  Anderson-Dar.: A=5.454, p=1.85e-13
+M2  sesgo residuos=-0.630  curtosis=5.354
+M3 (log) Shapiro-Wilk: W=0.6796, p=5.86e-35  | sesgo=-6.349 curtosis=96.999
+
+===== Heterocedasticidad =====
+Breusch-Pagan      : LM=73.56, df=14, p=4.35e-10
+White (BP cuadr.)  : LM=1.18, df=2, p=0.554
+ncvTest (Cook-Weis): X2=1.03, p=0.311
+M3 (log) Breusch-Pagan: LM=58.70, p=1.98e-07
+
+===== Autocorrelacion serial =====
+Durbin-Watson     : D=1.296, r=0.351, p=0
+Breusch-Godfrey(1): LM=93.20, p=4.72e-22
+Breusch-Godfrey(7): LM=111.18, p=5.21e-21
+
+===== Linealidad / especificacion =====
+RESET (Ramsey)    : F=43.02, df1=2, df2=714, p=2.28e-18
+
+===== Observaciones influyentes (M2) =====
+Umbrales: Cook>4/n=0.0055 | leverage>2p/n=0.0410 | |DFFITS|>2sqrt(p/n)=0.286
+   fila     dteday  cnt   weathersit   cook leverage dffits
+1   668 2012-10-29   22 lluvia_nieve 0.0934   0.0589 -1.202
+2   595 2012-08-17 7148    despejado 0.0765   0.1913 -1.074
+3   692 2012-11-22 2425    despejado 0.0702   0.0603 -1.037
+4   442 2012-03-17 7836       niebla 0.0508   0.0399  0.884
+5   185 2011-07-04 6043       niebla 0.0410   0.0641  0.789
+6    26 2011-01-26  506 lluvia_nieve 0.0372   0.0601  0.751
+7    90 2011-03-31 1685 lluvia_nieve 0.0358   0.0856  0.735
+8   669 2012-10-30 1096       niebla 0.0272   0.0207 -0.647
+9   328 2011-11-24 1495    despejado 0.0240   0.0555 -0.603
+10  478 2012-04-22 1027 lluvia_nieve 0.0232   0.0682 -0.592
+
+#obs con Cook>4/n: 51   |   #obs con |DFFITS| alto: 51
+
+===== Inferencia robusta: OLS vs HAC (Newey-West) sobre M2 =====
+                     term  estimate se_ols  se_hac      p_ols     p_hac
+1             (Intercept)   1281.72 238.99  373.15  1.105e-07 6.271e-04
+2                  yr2012   1991.26  54.78   88.30 9.834e-165 1.685e-85
+3         seasonprimavera   1415.54 317.69  561.35  9.701e-06 1.190e-02
+4            seasonverano   7980.96 524.71 1034.16  1.766e-45 3.997e-14
+5             seasonotono    693.88 299.40  540.35  2.076e-02 1.995e-01
+6            workingdaysi     89.16  60.07   71.36  1.382e-01 2.119e-01
+7               holidaysi   -573.22 166.79  220.68  6.227e-04 9.581e-03
+8                   atemp   7310.35 558.36 1100.60  2.877e-35 6.116e-11
+9                     hum  -1925.48 264.26  319.86  8.434e-13 2.788e-09
+10              windspeed  -2622.45 379.58  453.30  1.081e-11 1.082e-08
+11       weathersitniebla   -430.54  72.15   74.53  3.787e-09 1.134e-08
+12 weathersitlluvia_nieve  -2001.53 184.12  274.25  1.396e-25 7.761e-13
+13  seasonprimavera:atemp  -1193.79 745.26 1364.13  1.096e-01 3.818e-01
+14     seasonverano:atemp -11640.85 934.95 1868.77  2.370e-32 7.997e-10
+15      seasonotono:atemp   1651.43 797.33 1443.96  3.870e-02 2.531e-01

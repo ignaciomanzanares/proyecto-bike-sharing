@@ -1,0 +1,28 @@
+===== Box-Cox sobre M2 =====
+lambda optimo aproximado: 0.75 (1 => sin transformar; 0 => log)
+
+===== Refit excluyendo influyentes (Cook>4/n) =====
+                     term beta_full beta_noinf cambio_pct
+1             (Intercept)   1281.72    1240.99    -3.1777
+2                  yr2012   1991.26    2055.93     3.2475
+3         seasonprimavera   1415.54     999.94   -29.3598
+4            seasonverano   7980.96    8411.57     5.3954
+5             seasonotono    693.88     964.69    39.0282
+6            workingdaysi     89.16      78.42   -12.0525
+7               holidaysi   -573.22    -567.50    -0.9989
+8                   atemp   7310.35    6932.91    -5.1631
+9                     hum  -1925.48   -1766.45    -8.2590
+10              windspeed  -2622.45   -2452.39    -6.4851
+11       weathersitniebla   -430.54    -424.19    -1.4749
+12 weathersitlluvia_nieve  -2001.53   -2162.50     8.0423
+13  seasonprimavera:atemp  -1193.79    -118.74   -90.0533
+14     seasonverano:atemp -11640.85  -12023.10     3.2838
+15      seasonotono:atemp   1651.43    1344.59   -18.5802
+
+R2adj con todas: 0.859 | sin influyentes (51 obs menos): 0.915
+
+===== Reemplazar atemp por temp =====
+R2adj con atemp: 0.8593 | con temp: 0.8588  (diferencia minima => eleccion no altera ajuste)
+
+===== Alternativa: termino cuadratico en atemp (en vez de interaccion) =====
+R2adj  interaccion (M2): 0.8593 | cuadratico: 0.8412 | AIC M2: 11723.4 | AIC cuad: 11810.2

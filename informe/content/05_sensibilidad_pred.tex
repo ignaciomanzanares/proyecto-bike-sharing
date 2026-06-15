@@ -1,0 +1,91 @@
+\section{Análisis de sensibilidad}
+\label{sec:sens}
+
+Evaluamos si las conclusiones cambian ante decisiones razonables de modelamiento.
+
+\textbf{(a) Transformación de la respuesta (Box--Cox).} El procedimiento de Box--Cox sobre M2
+estima un parámetro óptimo $\hat\lambda\approx0{,}75$, lejos del valor $\lambda=0$ que
+correspondería al logaritmo y relativamente cercano a $\lambda=1$ (sin transformar). Esto
+confirma cuantitativamente lo observado en el EDA: la transformación logarítmica es excesiva.
+Mantenemos la escala original.
+
+\textbf{(b) Exclusión de observaciones influyentes.} Reajustando M2 sin los 51 días con
+$D_i>4/n$, el $R^{2}$ ajustado sube de $0{,}859$ a $0{,}915$ y los \textbf{efectos principales
+se mantienen estables} en signo y magnitud: \texttt{yr} ($+3{,}2\%$), \texttt{atemp}
+($-5{,}2\%$), la interacción verano$\times$temperatura ($+3{,}3\%$), humedad ($-8{,}3\%$) y
+viento ($-6{,}5\%$) cambian poco. Sólo se alteran los coeficientes de primavera y otoño, que
+ya no eran significativos. \emph{Conclusión: las inferencias centrales no dependen de los días
+atípicos}, que reflejan eventos reales (tormentas, feriados) y por tanto se conservan en el
+modelo principal.
+
+\textbf{(c) \texttt{temp} versus \texttt{atemp}.} Sustituir \texttt{atemp} por \texttt{temp}
+(su par casi colineal) deja el $R^{2}$ ajustado prácticamente idéntico ($0{,}8593$ vs
+$0{,}8588$). La elección entre ambas es indiferente para el ajuste; mantenemos \texttt{atemp}
+por interpretación.
+
+\textbf{(d) Interacción versus término cuadrático.} Como el test RESET señaló no-linealidad,
+comparamos la interacción \texttt{atemp:season} con una especificación alternativa que añade
+$\texttt{atemp}^2$ en lugar de la interacción. La interacción ajusta mejor ($R^{2}_a=0{,}859$
+vs $0{,}841$; AIC $11\,723$ vs $11\,810$), de modo que el efecto diferencial por estación
+—y no una simple curvatura global— es la mejor descripción de la no-linealidad.
+
+\section{Selección, validación y predicción}
+\label{sec:pred}
+
+\textbf{Selección.} Combinando ajuste ($R^2_a$), parsimonia (AIC/BIC) y las pruebas $F$
+anidadas, \textbf{M2 es el modelo seleccionado}: domina a M0 y M1 en todos los criterios y
+supera a las alternativas del análisis de sensibilidad.
+
+\textbf{Validación cruzada.} Para una comparación predictiva justa —coherente con el objetivo
+descriptivo— estimamos el error de predicción mediante validación cruzada de 10 particiones.
+La Tabla~\ref{tab:cv} muestra que el RMSE fuera de muestra disminuye monótonamente de M0 a M2
+(1\,116 $\to$ 833 $\to$ 736 arriendos), y que el modelo logarítmico, retransformado a la
+escala original, no mejora a M2 (RMSE $796$). M2 es, por tanto, el mejor también en
+predicción.
+
+\begin{table}[H]
+\centering
+\caption{RMSE de predicción por validación cruzada de 10 particiones (escala original, arriendos/día).}
+\label{tab:cv}
+\small
+\begin{tabular}{lr}
+\toprule
+Modelo & RMSE (10-fold) \\
+\midrule
+M0 (calendario)            & 1\,115{,}7 \\
+M1 (+ clima)               & 832{,}5 \\
+M2 (+ interacción)         & \textbf{736{,}4} \\
+M3 ($\log$, retransformado) & 796{,}3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Intervalos de predicción.} La Tabla~\ref{tab:escen} reporta predicciones puntuales e
+intervalos de predicción al $95\%$ de M2 para tres escenarios operativos típicos. Un día
+laboral templado de verano predice $\sim 7\,200$ arriendos, frente a $\sim 765$ en un día
+lluvioso de invierno. El límite inferior negativo en este último caso revela una
+\textbf{limitación del modelo lineal} para niveles de demanda muy bajos (puede predecir
+conteos negativos), que comentamos en las limitaciones.
+
+\begin{table}[H]
+\centering
+\caption{Predicción puntual e intervalo de predicción al 95\% (M2) para escenarios representativos de 2012.}
+\label{tab:escen}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Escenario & Predicción & Límite inf. & Límite sup. \\
+\midrule
+Verano, día laboral, templado & 7\,206 & 5\,773 & 8\,639 \\
+Invierno, lluvioso            & 765    & $-704$ & 2\,233 \\
+Otoño, fin de semana agradable & 6\,820 & 5\,382 & 8\,259 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sobre la validación temporal.} Un esquema ingenuo de entrenar en 2011 y predecir 2012
+produce un RMSE de $2\,241$ con un sesgo medio de $+2\,039$ arriendos: el modelo
+\emph{subpredice} sistemáticamente 2012 porque la expansión del sistema (capturada por
+\texttt{yr}) no es observable usando sólo 2011. Esto no es una falla del modelo sino una
+ilustración de por qué la tendencia anual es un control imprescindible, y justifica preferir
+la validación cruzada para comparar especificaciones.

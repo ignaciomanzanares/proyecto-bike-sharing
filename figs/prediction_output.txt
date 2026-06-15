@@ -1,0 +1,14 @@
+===== RMSE por validacion cruzada 10-fold =====
+    M0     M1     M2 
+1115.7  832.5  736.4 
+M3 (log, retransformado) RMSE 10-fold: 796.3
+
+===== Intervalos de prediccion (95%) para escenarios tipicos (M2) =====
+                      escenario  fit  lwr  upr
+1       Verano laboral templado 7206 5773 8639
+2             Invierno lluvioso  765 -704 2233
+3 Otono fin de semana agradable 6820 5382 8259
+
+===== Split temporal 2011->2012 (ilustra el confound de tendencia) =====
+RMSE 2012 con modelo entrenado en 2011 (sin yr): 2240.6  (sesgo medio=2039)
+=> El modelo subpredice 2012 por la expansion del sistema no observable en 2011.

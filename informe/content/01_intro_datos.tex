@@ -1,0 +1,102 @@
+%%%%%%%%%%%%%%%%%%%% INFORME FINAL — CONTENIDO %%%%%%%%%%%%%%%%%%%%
+
+\section{Introducción y contexto}
+
+Los sistemas de bicicletas compartidas se han consolidado como una pieza relevante de la
+movilidad urbana sostenible. Para el operador, anticipar la demanda diaria es una decisión
+económica concreta: determina cuántas bicicletas reponer por estación, cuándo programar
+mantenimiento sin afectar el servicio y a qué segmento de usuarios dirigir las campañas. A
+diferencia del transporte masivo, la demanda de bicicletas es fuertemente sensible al clima y
+al calendario, de modo que un modelo que cuantifique esas dependencias tiene valor operativo
+inmediato.
+
+Este trabajo analiza el registro histórico del sistema Capital Bikeshare de Washington D.C.
+durante 2011 y 2012, combinado con variables meteorológicas y de calendario. El interés no es
+únicamente cuántos arriendos ocurrieron, sino \emph{cuánto contribuye} cada factor
+anticipable a la demanda y con qué grado de certeza, para traducir esa evidencia en reglas de
+operación.
+
+\textbf{Objetivo del análisis.} El objetivo es \textbf{descriptivo e interpretativo}: estimar
+y cuantificar, mediante regresión lineal múltiple, el efecto de las condiciones
+meteorológicas y de calendario sobre el número diario de arriendos, reportando la
+incertidumbre asociada y discutiendo los límites de la inferencia. Como verificación
+secundaria evaluamos el desempeño predictivo fuera de muestra, pero el énfasis está en la
+interpretación de los coeficientes y la validez de los supuestos.
+
+\textbf{Pregunta de investigación.} \emph{¿En qué magnitud y dirección la temperatura sentida,
+la humedad, el viento y la situación climática —junto con la estación del año, el tipo de día
+y la tendencia anual— explican la variación del número diario de arriendos de Capital
+Bikeshare, y son esas relaciones estables ante decisiones razonables de modelamiento?}
+
+\section{Datos y preparación}
+
+\subsection{Fuente, unidad de observación y variables}
+
+Los datos provienen del \emph{Bike Sharing Dataset} (Fanaee-T y Gama, 2014), distribuido por
+el UCI Machine Learning Repository (UCI, 2013) bajo licencia CC BY 4.0. El conjunto integra
+los conteos de arriendo del sistema con datos meteorológicos de \texttt{freemeteo.com} y el
+calendario de feriados oficiales del Distrito de Columbia. Utilizamos el archivo
+\texttt{day.csv}, con agregación diaria, $n=731$ días consecutivos entre el 1 de enero de
+2011 y el 31 de diciembre de 2012. La \textbf{unidad de observación es un día calendario}.
+
+La \textbf{variable respuesta} es \texttt{cnt}, el total de arriendos diarios (suma de
+usuarios casuales y registrados). Los \textbf{predictores candidatos} se describen en la
+Tabla~\ref{tab:vars}. Hay cuatro variables meteorológicas continuas (todas normalizadas a
+$[0,1]$ en la fuente), una variable de tendencia anual, y varias variables de calendario de
+tipo categórico.
+
+\begin{table}[H]
+\centering
+\caption{Diccionario de variables del archivo \texttt{day.csv} ($n=731$). Entre paréntesis, número de observaciones por nivel en las variables categóricas.}
+\label{tab:vars}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Variable} & \textbf{Tipo / rol} & \textbf{Descripción y codificación} \\
+\midrule
+\texttt{cnt}        & Numérica / \textbf{respuesta} & Arriendos diarios totales = \texttt{casual}+\texttt{registered}. \\
+\texttt{casual}     & Numérica / auxiliar  & Usuarios sin suscripción. \\
+\texttt{registered} & Numérica / auxiliar  & Usuarios suscritos. \\
+\texttt{temp}       & Numérica / predictor & Temperatura normalizada (máx $41\,^\circ$C). \\
+\texttt{atemp}      & Numérica / predictor & Sensación térmica normalizada (máx $50\,^\circ$C). \\
+\texttt{hum}        & Numérica / predictor & Humedad relativa normalizada (máx $100\%$). \\
+\texttt{windspeed}  & Numérica / predictor & Velocidad del viento normalizada (máx 67). \\
+\texttt{season}     & Categórica (4) & Invierno (181), primavera (184), verano (188), otoño (178). \\
+\texttt{yr}         & Binaria & 2011 (365) vs 2012 (366); recoge la expansión del sistema. \\
+\texttt{mnth}       & Categórica (12) & Mes; redundante con \texttt{season}. \\
+\texttt{holiday}    & Binaria & Feriado oficial D.C. (21 días). \\
+\texttt{weekday}    & Categórica (7) & Día de la semana. \\
+\texttt{workingday} & Binaria & Día laboral (no fin de semana ni feriado). \\
+\texttt{weathersit} & Categórica (3) & Despejado (463), niebla (247), lluvia/nieve (21). \\
+\texttt{dteday}     & Fecha & Índice temporal para diagnóstico de autocorrelación. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limpieza, codificación y verificación}
+
+La preparación de los datos siguió cuatro pasos, todos reproducibles en
+\texttt{R/01\_clean.R}:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Datos faltantes.} Se verificó la ausencia total de valores \texttt{NA} y la
+continuidad del panel: los 731 valores de \texttt{instant} son consecutivos y sin duplicados,
+sin huecos en \texttt{dteday}. No se requirió imputación.
+\item \textbf{Consistencia interna.} Se comprobó que \texttt{casual} $+$ \texttt{registered}
+$=$ \texttt{cnt} en las 731 filas.
+\item \textbf{Codificación de factores.} Las variables \texttt{season}, \texttt{weathersit},
+\texttt{mnth}, \texttt{weekday}, \texttt{holiday} y \texttt{workingday} se convirtieron a
+\texttt{factor}, evitando tratarlas como numéricas. El nivel \texttt{weathersit=4} (clima
+extremo) no tiene observaciones en \texttt{day.csv} y se omite.
+\item \textbf{Escalas.} Las cuatro variables meteorológicas se conservan normalizadas para el
+ajuste, y adicionalmente se reconstruyeron sus versiones en escala física
+($^\circ$C, \%, etc.) para facilitar la interpretación de los efectos.
+\end{enumerate}
+
+\textbf{Corrección de un error en la documentación de la fuente.} El archivo
+\texttt{Readme.txt} oficial etiqueta \texttt{season=1} como \emph{springer} (primavera). Al
+cruzar empíricamente \texttt{season} con el mes y la temperatura media, encontramos que
+\texttt{season=1} agrupa los meses 1--3 con temperatura media $12{,}2\,^\circ$C, lo que
+corresponde inequívocamente a \textbf{invierno}. Reetiquetamos las cuatro estaciones según la
+evidencia (invierno, primavera, verano, otoño), en línea con el enunciado del curso. La
+corrección queda documentada en el script de limpieza.

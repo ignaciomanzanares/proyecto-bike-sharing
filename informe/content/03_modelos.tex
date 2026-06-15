@@ -1,0 +1,121 @@
+\section{Modelos candidatos e inferencia}
+\label{sec:modelos}
+
+\subsection{Especificación y estrategia}
+
+Trabajamos con regresión lineal múltiple por mínimos cuadrados ordinarios (MCO),
+$\mathbf{Y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon}$, bajo los supuestos
+$\mathrm{E}(\boldsymbol{\varepsilon}\mid\mathbf{X})=\mathbf{0}$ y
+$\mathrm{Var}(\boldsymbol{\varepsilon}\mid\mathbf{X})=\sigma^{2}\mathbf{I}$. Para responder la
+pregunta de forma ordenada definimos una secuencia de modelos \textbf{anidados}, cada uno
+asociado a una hipótesis explícita:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{M0 — sólo calendario:} \texttt{cnt} $\sim$ \texttt{yr + season + workingday + holiday}. \emph{¿Cuánta varianza explica la estructura puramente calendárica?}
+\item \textbf{M1 — calendario + clima:} M0 $+$ \texttt{atemp + hum + windspeed + weathersit}. \emph{¿Aporta significativamente el bloque meteorológico?} (prueba $F$ frente a M0).
+\item \textbf{M2 — interacción clima$\times$estación:} M1 $+$ \texttt{atemp:season}. \emph{¿Difiere el efecto de la temperatura según la estación?} (prueba $F$ frente a M1).
+\item \textbf{M3 — respuesta logarítmica:} estructura de M2 con $\log(\texttt{cnt})$. Se evalúa por separado como alternativa de escala.
+\end{itemize}
+
+Se prefiere \texttt{atemp} sobre \texttt{temp} por su interpretación operativa (la sensación
+térmica es lo que percibe el ciclista); la Sección~\ref{sec:sens} muestra que la elección no
+altera el ajuste. La selección automática tipo \emph{stepwise} se considera sólo como
+referencia, pues el orden de inclusión responde a hipótesis sustantivas, no a un criterio
+mecánico.
+
+\subsection{Comparación de ajuste y pruebas anidadas}
+
+La Tabla~\ref{tab:modelos} resume el ajuste. La incorporación del clima (M0$\to$M1) eleva el
+$R^{2}$ ajustado de $0{,}671$ a $0{,}818$, y la interacción (M1$\to$M2) lo lleva a $0{,}859$,
+con descensos consistentes de AIC y BIC. Las pruebas $F$ de modelos anidados confirman que
+cada bloque es altamente significativo: el bloque meteorológico aporta
+$F_{5,719}=152{,}7$ ($p<10^{-15}$) y la interacción $F_{3,716}=72{,}0$ ($p<10^{-15}$). El
+modelo M3 no es directamente comparable por cambiar la escala de la respuesta y se discute en
+las Secciones~\ref{sec:diag} y \ref{sec:sens}.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de modelos. $R^2_a$: $R^2$ ajustado. $\sigma$: error estándar residual (en arriendos para M0--M2; en log-unidades para M3, no comparable).}
+\label{tab:modelos}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & $R^2$ & $R^2_a$ & $\sigma$ & AIC & BIC \\
+\midrule
+M0 (calendario)        & 0{,}673 & 0{,}671 & 1\,111{,}8 & 12\,337{,}5 & 12\,374{,}3 \\
+M1 (+ clima)           & 0{,}820 & 0{,}818 & 827{,}2    & 11\,910{,}2 & 11\,969{,}9 \\
+M2 (+ interacción)     & 0{,}862 & 0{,}859 & 726{,}5    & 11\,723{,}4 & 11\,796{,}9 \\
+M3 ($\log$, ref.)      & 0{,}781 & 0{,}776 & 0{,}276    & 208{,}8     & 282{,}3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretación de coeficientes (modelo M2)}
+
+La Tabla~\ref{tab:coefs} presenta los coeficientes de M2 con sus intervalos de confianza al
+$95\%$. Como las variables meteorológicas están normalizadas en $[0,1]$, sus coeficientes se
+interpretan como el efecto de pasar del mínimo al máximo del rango observado. Los efectos
+principales (en arriendos por día) son:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tendencia anual.} 2012 suma en promedio $+1\,991$ arriendos diarios respecto de
+2011 (IC $95\%$: $[1\,884,\,2\,099]$), consistente con la expansión del sistema.
+\item \textbf{Clima adverso.} Un día con niebla resta $-431$ arriendos y uno con lluvia/nieve
+$-2\,002$ respecto de un día despejado. La humedad y el viento tienen efectos negativos
+sustantivos ($-1\,925$ y $-2\,622$ al recorrer todo su rango).
+\item \textbf{Feriados.} Un feriado reduce la demanda en $-573$ arriendos frente a un día
+normal, mientras que el efecto de día laboral no es significativo.
+\item \textbf{Temperatura por estación (interacción).} El efecto marginal de la sensación
+térmica depende fuertemente de la estación, como anticipaba el EDA.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Coeficientes del modelo M2 (MCO) con intervalos de confianza al 95\%. Referencias: \texttt{season}=invierno, \texttt{weathersit}=despejado, \texttt{yr}=2011.}
+\label{tab:coefs}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Término & Estimación & E.E. & $t$ & IC 95\% \\
+\midrule
+Intercepto              & 1\,281{,}7 & 239{,}0 & 5{,}36  & [812{,}5;\ 1\,750{,}9] \\
+\texttt{yr}=2012        & 1\,991{,}3 & 54{,}8  & 36{,}35 & [1\,883{,}7;\ 2\,098{,}8] \\
+\texttt{season}=primavera & 1\,415{,}5 & 317{,}7 & 4{,}46  & [791{,}8;\ 2\,039{,}3] \\
+\texttt{season}=verano  & 7\,981{,}0 & 524{,}7 & 15{,}21 & [6\,950{,}8;\ 9\,011{,}1] \\
+\texttt{season}=otoño   & 693{,}9    & 299{,}4 & 2{,}32  & [106{,}1;\ 1\,281{,}7] \\
+\texttt{workingday}=sí  & 89{,}2     & 60{,}1  & 1{,}48  & [$-28{,}8$;\ 207{,}1] \\
+\texttt{holiday}=sí     & $-573{,}2$ & 166{,}8 & $-3{,}44$ & [$-900{,}7$;\ $-245{,}8$] \\
+\texttt{atemp}          & 7\,310{,}4 & 558{,}4 & 13{,}09 & [6\,214{,}1;\ 8\,406{,}6] \\
+\texttt{hum}            & $-1\,925{,}5$ & 264{,}3 & $-7{,}29$ & [$-2\,444{,}3$;\ $-1\,406{,}7$] \\
+\texttt{windspeed}      & $-2\,622{,}5$ & 379{,}6 & $-6{,}91$ & [$-3\,367{,}7$;\ $-1\,877{,}2$] \\
+\texttt{weathersit}=niebla & $-430{,}5$ & 72{,}2 & $-5{,}97$ & [$-572{,}2$;\ $-288{,}9$] \\
+\texttt{weathersit}=lluvia/nieve & $-2\,001{,}5$ & 184{,}1 & $-10{,}87$ & [$-2\,363{,}0$;\ $-1\,640{,}0$] \\
+primavera\,$\times$\,\texttt{atemp} & $-1\,193{,}8$ & 745{,}3 & $-1{,}60$ & [$-2\,656{,}9$;\ 269{,}4] \\
+verano\,$\times$\,\texttt{atemp}    & $-11\,640{,}9$ & 935{,}0 & $-12{,}45$ & [$-13\,476{,}4$;\ $-9\,805{,}3$] \\
+otoño\,$\times$\,\texttt{atemp}     & 1\,651{,}4 & 797{,}3 & 2{,}07  & [86{,}1;\ 3\,216{,}8] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:pend} traduce la interacción en el \textbf{efecto marginal} de la sensación
+térmica (pendiente $\partial\,\texttt{cnt}/\partial\,\texttt{atemp}$) por estación. En
+invierno, primavera y otoño el efecto es positivo y grande, mientras que en \textbf{verano es
+negativo}: una vez que hace calor, más temperatura reduce la demanda, probablemente por
+disconfort. Este es el principal resultado interpretativo del estudio.
+
+\begin{table}[H]
+\centering
+\caption{Efecto marginal de la sensación térmica sobre \texttt{cnt} por estación, derivado de M2 (pendiente sobre \texttt{atemp} normalizado).}
+\label{tab:pend}
+\small
+\begin{tabular}{lr}
+\toprule
+Estación & Pendiente sobre \texttt{atemp} \\
+\midrule
+Invierno  & $+7\,310{,}4$ \\
+Primavera & $+6\,116{,}6$ \\
+Verano    & $-4\,330{,}5$ \\
+Otoño     & $+8\,961{,}8$ \\
+\bottomrule
+\end{tabular}
+\end{table}

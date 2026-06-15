@@ -1,0 +1,64 @@
+\section{Conclusión, recomendación y limitaciones}
+
+\subsection{Respuesta a la pregunta de investigación}
+
+El modelo lineal múltiple seleccionado (M2) explica el $86\%$ de la varianza de la demanda
+diaria y entrega respuestas claras a la pregunta planteada. El clima y el calendario explican
+conjuntamente la mayor parte de la variación: el bloque meteorológico por sí solo eleva el
+$R^2$ ajustado de $0{,}67$ a $0{,}82$. Los efectos son sustantivos y robustos a inferencia
+HAC: el clima adverso (lluvia/nieve) reduce la demanda en unos 2\,000 arriendos diarios, la
+humedad y el viento tienen efectos negativos importantes, y la tendencia anual aporta cerca de
+2\,000 arriendos adicionales en 2012. El hallazgo más relevante es la \textbf{interacción
+entre temperatura y estación}: el calor incrementa la demanda en estaciones frías y templadas,
+pero la deprime en verano, lo que indica un nivel de confort térmico óptimo más allá del cual
+el calor desincentiva el uso. Las conclusiones se mantienen al excluir días atípicos, al
+cambiar de variable térmica y frente a errores estándar robustos, de modo que son
+\textbf{estables}.
+
+\subsection{Recomendación aplicada}
+
+Para el operador, la evidencia sugiere reglas de operación concretas:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Reposición dinámica según pronóstico.} Dado que clima y temperatura explican
+gran parte de la demanda, la planificación de inventario por estación debería ajustarse al
+pronóstico meteorológico a 24--48 horas, reduciendo flota disponible ante lluvia o viento
+fuerte y reforzándola en días templados de primavera y otoño.
+\item \textbf{Mantenimiento en ventanas de baja demanda.} Los días de lluvia/nieve y los
+feriados concentran demanda baja y predecible; son ventanas naturales para mantenimiento
+preventivo con mínima afectación al servicio.
+\item \textbf{Campañas estacionales diferenciadas.} En verano, donde el calor reduce la
+demanda, conviene orientar promociones a las franjas de menor disconfort térmico en lugar de
+apostar por días calurosos; en estaciones frías, las campañas pueden capitalizar los días
+templados, de alto efecto marginal.
+\end{itemize}
+
+\subsection{Limitaciones}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Alcance temporal y geográfico.} Dos años y una sola ciudad; las magnitudes no
+son directamente extrapolables a otros sistemas ni a años con choques estructurales.
+\item \textbf{Naturaleza de conteo de la respuesta.} \texttt{cnt} es un conteo no negativo;
+el modelo lineal puede predecir valores negativos en escenarios de demanda muy baja
+(Tabla~\ref{tab:escen}). Un modelo de conteo (Poisson o cuasi-Poisson) sería un complemento
+natural, aunque, conforme al alcance del curso, lo dejamos como referencia y no como
+reemplazo de la regresión lineal.
+\item \textbf{Autocorrelación residual.} Pese a corregir la inferencia con errores HAC, la
+estructura temporal no se modela explícitamente; un modelo con componentes de serie de tiempo
+podría capturar mejor la dinámica diaria.
+\item \textbf{No causalidad.} Las asociaciones estimadas son descriptivas; no afirmamos
+relaciones causales, dado que el diseño es observacional.
+\end{itemize}
+
+\subsection{Declaración de uso de herramientas externas}
+
+Conforme a las normas del curso, declaramos de manera completa el uso de inteligencia
+artificial (Claude, Anthropic) en este proyecto. La herramienta se utilizó como apoyo en:
+(i) la estructuración del documento y la redacción en \LaTeX{} sobre la plantilla
+institucional; (ii) la generación y depuración del código en R para la limpieza, el análisis
+exploratorio, el ajuste de los modelos, las pruebas de diagnóstico y la validación; y
+(iii) la organización de la narrativa estadística. Todas las decisiones de modelamiento, la
+interpretación de los resultados, la verificación de los supuestos sobre los datos reales y la
+redacción final fueron revisadas, comprendidas y validadas por el grupo, que asume la
+responsabilidad por el contenido. El repositorio público documenta el código ejecutado y
+permite reproducir íntegramente las tablas y figuras del informe.

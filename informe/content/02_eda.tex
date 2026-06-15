@@ -1,0 +1,71 @@
+\section{Análisis exploratorio}
+
+\subsection{Distribución de la respuesta}
+
+La Tabla~\ref{tab:cnt} resume \texttt{cnt} para el período completo y por año, incluyendo
+medidas de forma (sesgo y curtosis muestrales). La demanda diaria promedió 4\,504 arriendos,
+con un rango de 22 a 8\,714. El salto entre 2011 (media 3\,406) y 2012 (media 5\,600)
+representa un aumento de $\sim 64\,\%$ que atribuimos a la expansión del sistema y que el
+modelo recoge mediante la variable \texttt{yr}.
+
+\begin{table}[H]
+\centering
+\caption{Estadísticos descriptivos de \texttt{cnt}, total y por año. Sesgo y curtosis muestrales (curtosis de la normal $=3$).}
+\label{tab:cnt}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& $n$ & Media & Mediana & D.E. & Mín. & Máx. & Sesgo & Curtosis \\
+\midrule
+Total 2011--2012 & 731 & 4\,504{,}3 & 4\,548 & 1\,937{,}2 & 22  & 8\,714 & $-0{,}05$ & 2{,}19 \\
+Año 2011         & 365 & 3\,405{,}8 & 3\,740 & 1\,378{,}8 & 431 & 6\,043 & $-0{,}36$ & 1{,}92 \\
+Año 2012         & 366 & 5\,599{,}9 & 5\,927 & 1\,789{,}3 & 22  & 8\,714 & $-0{,}70$ & 2{,}78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sobre la \textbf{forma de la distribución}, evitamos afirmar simetría a partir de la sola
+cercanía entre media y mediana. El sesgo muestral global es $-0{,}05$ (prácticamente nulo) y
+la curtosis $2{,}19$ (distribución \emph{platicúrtica}, más plana que la normal). Por años, el
+sesgo es moderadamente negativo ($-0{,}36$ en 2011 y $-0{,}70$ en 2012), arrastrado por días
+de demanda anormalmente baja. El panel (a) de la Figura~\ref{img:hist} confirma una
+distribución aproximadamente simétrica pero levemente bimodal, reflejo de la estacionalidad.
+
+\textbf{Sobre transformar la respuesta.} Una práctica habitual con conteos es modelar
+$\log(\texttt{cnt})$. Sin embargo, en estos datos la transformación es contraproducente: el
+sesgo de $\log(\texttt{cnt})$ es $-1{,}92$ y su curtosis $11{,}9$ (panel (b) de la
+Figura~\ref{img:hist}), mucho peor que en la escala original, porque el logaritmo amplifica
+los días de demanda muy baja (por ejemplo, el del huracán Sandy con \texttt{cnt}$=22$).
+Volveremos sobre esto con un análisis Box--Cox en la Sección~\ref{sec:sens}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_hist_cnt.pdf}
+\caption{Histograma y densidad de la respuesta. (a) \texttt{cnt} es aproximadamente simétrica y levemente bimodal; (b) $\log(\texttt{cnt})$ presenta una cola izquierda larga inducida por días anómalos, lo que desaconseja la transformación logarítmica. Reproducible con \texttt{R/02\_eda.R}.}
+\label{img:hist}
+\end{figure}
+
+\subsection{Relaciones con los predictores}
+
+La Figura~\ref{img:eda} sintetiza los patrones principales. El panel (a) muestra el ciclo
+anual (máximos en verano, mínimos en invierno) sobre una tendencia creciente entre 2011 y
+2012, y destaca el mínimo absoluto del 29 de octubre de 2012 (huracán Sandy). El panel (c)
+evidencia que los días con lluvia o nieve ($n=21$) tienen una demanda mediana cercana a
+1\,800 frente a $\sim 4\,800$ en días despejados.
+
+El panel (b) es el hallazgo central que guía el modelamiento: la relación entre \texttt{cnt}
+y la sensación térmica es claramente \textbf{positiva en invierno, primavera y otoño, pero se
+aplana e incluso se invierte en verano}. Esto sugiere un efecto no lineal de la temperatura
+—rendimientos decrecientes y eventual disconfort por calor— que motiva incluir una
+\textbf{interacción \texttt{atemp:season}}. El panel (d) muestra las correlaciones de Pearson
+con \texttt{cnt} ($0{,}63$ para \texttt{temp} y \texttt{atemp}; $-0{,}24$ para
+\texttt{windspeed}; $-0{,}10$ para \texttt{hum}) y, de manera crítica, una correlación de
+$0{,}99$ entre \texttt{temp} y \texttt{atemp}, que anticipa \textbf{colinealidad severa} entre
+ambas: en el modelo se retiene sólo una de ellas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_eda_panel.pdf}
+\caption{Panel exploratorio. (a) serie diaria de \texttt{cnt} con suavizado LOESS; (b) \texttt{cnt} vs sensación térmica por estación, con rectas de regresión por grupo; (c) distribución de \texttt{cnt} por categoría climática; (d) matriz de correlaciones de Pearson. Reproducible con \texttt{R/02\_eda.R}.}
+\label{img:eda}
+\end{figure}

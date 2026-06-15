@@ -42,6 +42,7 @@
 %---------------------------- TABLAS ----------------------------
 \RequirePackage{tabularx}                   % Permite juntar celdas en las tablas
 \RequirePackage{booktabs}                   % Tablas bonitas: toprule, midrule, bottomrule
+\RequirePackage{multirow}                   % Celdas que abarcan varias filas
 %---------------------------- CÓDIGO ----------------------------
 %\RequirePackage{minted}                     % Desactivado: requiere -shell-escape y pygmentize
 \RequirePackage{listings}                   % ingresar codigos e.g. MATLAB, Python
